@@ -58,11 +58,15 @@ This generator supports only the agreed small v1 schema vocabulary and fails whe
 
 ## Verification
 
+The runtime CLI and default checks do not require npm dependencies. TypeScript validation uses a **pinned development-only TypeScript dependency**, installed once in this checkout:
+
 ```sh
-npm test                 # Node built-in test runner (no dependencies)
-npm run types:check      # Prove generated types match schema
-tsc -p tsconfig.json     # Optional TS example typecheck; requires TypeScript CLI
+npm run check            # Node tests + schema/type generation consistency; no install needed
+npm install              # Install the pinned TypeScript compiler for development checks
+npm run typecheck        # Type-check valid and @ts-expect-error examples
 ```
+
+The TypeScript compiler is not a dependency of the status CLI or of non-TypeScript producers.
 
 `tests/type-usage.ts` includes positive examples and `@ts-expect-error` assertions for invalid types. The CLI test suite exercises initialization from a different directory, repeat/no-overwrite behavior, symlinks, invalid JSON/version/types and path-specific diagnostics.
 
