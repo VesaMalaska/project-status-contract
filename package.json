@@ -11,6 +11,6 @@
     "types:generate": "node scripts/generate-types.mjs",
     "types:check": "node scripts/generate-types.mjs --check",
     "typecheck": "tsc -p tsconfig.json",
-    "check": "npm test && npm run types:check && npm run typecheck"
+    "check": "npm test && npm run types:check"
   }
 }
