@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-03T12:15:30+02:00",
+  "state": "waiting",
+  "currentWork": "Implement project status contract v1",
+  "lastCompleted": "HandyLab v2 project bootstrap",
+  "nextAction": "Review schema fixtures",
+  "needsHumanAttention": true,
+  "attentionReason": "Human design decision requested"
+}
