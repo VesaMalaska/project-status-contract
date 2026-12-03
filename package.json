@@ -1,0 +1,20 @@
+{
+  "name": "@vesamalaska/project-status-contract",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portable producer-independent project status JSON Schema and local CLI",
+  "type": "module",
+  "bin": {
+    "project-status": "./bin/project-status.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "types:generate": "node scripts/generate-types.mjs",
+    "types:check": "node scripts/generate-types.mjs --check",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "npm test && npm run types:check && npm run typecheck"
+  }
+}
