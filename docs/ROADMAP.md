@@ -1,6 +1,6 @@
 # Project Status Contract — Roadmap
 
-**Status:** P04-C01 scoped, three GitHub Task issues prepared. **Not authorized for execution**; WOLFY must expressly assign this Chunk.  
+**Status:** P04-C01 implementation **explicitly authorized by WOLFY on 2026-12-03**, with three ordered GitHub Task issues. [Implementation PR #5](https://github.com/VesaMalaska/project-status-contract/pull/5) is the integrated Chunk review record; WOLFY's merge and release approvals remain separate.  
 **Project:** Independent contract/CLI repository supporting [Wolf Den v0.4.0](https://github.com/VesaMalaska/wolf-den/blob/development/docs/ROADMAP.md).  
 **Approved design:** [Project Status Contract Plan](https://github.com/VesaMalaska/wolf-den/blob/development/docs/PROJECT-STATUS-CONTRACT-PLAN.md).  
 **Workflow:** [HandyLab v2](HANDYLAB-WORKFLOW.md). Target branch in this repository is `main`.
@@ -9,7 +9,7 @@
 
 This repo owns only the **portable contract foundation** for that release; the reporter skill and Wolf Den provider/cockpit work happen in other repositories and later Chunks. Do not treat merging a PR here as a Wolf Den release.
 
-### P04-C01 — Portable Contract & CLI (next proposed Chunk)
+### P04-C01 — Portable Contract & CLI (authorized Chunk)
 
 **Outcome:** A non-HandyLab, non-Wolf-Den producer can initialize and validate one versioned JSON project-status snapshot independently.
 

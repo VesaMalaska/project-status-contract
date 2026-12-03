@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-03T10:00:00Z",
+  "state": "unknown",
+  "currentWork": 42,
+  "lastCompleted": null,
+  "nextAction": null,
+  "needsHumanAttention": "yes"
+}

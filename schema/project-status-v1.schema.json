@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VesaMalaska/project-status-contract/blob/main/schema/project-status-v1.schema.json",
+  "title": "Project Status Snapshot v1",
+  "description": "One producer-owned report of last known project workflow status, not live agent activity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "updatedAt",
+    "state",
+    "currentWork",
+    "lastCompleted",
+    "nextAction",
+    "needsHumanAttention"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Independent status contract version, not the Wolf Den release version.",
+      "type": "integer",
+      "const": 1
+    },
+    "updatedAt": {
+      "description": "Last actual report update, with explicit timezone; not a heartbeat.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "state": {
+      "description": "Workflow state as last reported; in-progress does not assert an agent is currently running.",
+      "type": "string",
+      "enum": ["unknown", "in-progress", "waiting", "blocked", "idle"]
+    },
+    "currentWork": {
+      "description": "Last known work focus, or null when unknown.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "lastCompleted": {
+      "description": "Last verified completed work, or null when unknown.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "nextAction": {
+      "description": "Producer-reported next action, or null when unknown; null must not be replaced with a manual fallback.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "needsHumanAttention": {
+      "description": "Whether the producer knows human action is needed, or null when unknown.",
+      "type": ["boolean", "null"]
+    },
+    "attentionReason": {
+      "description": "Optional factual explanation of the reported human attention, if known.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
