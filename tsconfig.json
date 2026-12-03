@@ -7,8 +7,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": [
-    "tests/type-usage.ts",
-    "types/project-status.d.ts"
-  ]
+  "include": ["tests/type-usage.ts", "types/project-status.d.ts"]
 }

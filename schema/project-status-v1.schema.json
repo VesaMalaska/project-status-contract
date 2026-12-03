@@ -28,44 +28,26 @@
     "state": {
       "description": "Workflow state as last reported; in-progress does not assert an agent is currently running.",
       "type": "string",
-      "enum": [
-        "unknown",
-        "in-progress",
-        "waiting",
-        "blocked",
-        "idle"
-      ]
+      "enum": ["unknown", "in-progress", "waiting", "blocked", "idle"]
     },
     "currentWork": {
       "description": "Last known work focus, or null when unknown.",
-      "type": [
-        "string",
-        "null"
-      ],
+      "type": ["string", "null"],
       "minLength": 1
     },
     "lastCompleted": {
       "description": "Last verified completed work, or null when unknown.",
-      "type": [
-        "string",
-        "null"
-      ],
+      "type": ["string", "null"],
       "minLength": 1
     },
     "nextAction": {
       "description": "Producer-reported next action, or null when unknown; null must not be replaced with a manual fallback.",
-      "type": [
-        "string",
-        "null"
-      ],
+      "type": ["string", "null"],
       "minLength": 1
     },
     "needsHumanAttention": {
       "description": "Whether the producer knows human action is needed, or null when unknown.",
-      "type": [
-        "boolean",
-        "null"
-      ]
+      "type": ["boolean", "null"]
     },
     "attentionReason": {
       "description": "Optional factual explanation of the reported human attention, if known.",
