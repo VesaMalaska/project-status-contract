@@ -1,17 +1,71 @@
 # Project Status Contract
 
-A small, **producer-independent** JSON snapshot contract and CLI for reporting the *last known project workflow status*.
+A small, **producer-independent** JSON Schema and local CLI for the *last reported project workflow status*. It does not track agents, run workflows or require Wolf Den.
 
-This is the separate contract repository for [Wolf Den v0.4.0 — Project Awareness](https://github.com/VesaMalaska/wolf-den/blob/development/docs/ROADMAP.md), **not** a Wolf Den dependency or an agent orchestrator. Any workflow or human should be able to produce a conforming snapshot.
+This repository supplies **P04-C01 — Portable Contract & CLI** for [Wolf Den v0.4.0](https://github.com/VesaMalaska/wolf-den/blob/development/docs/ROADMAP.md). See the [approved contract design](https://github.com/VesaMalaska/wolf-den/blob/development/docs/PROJECT-STATUS-CONTRACT-PLAN.md), [local roadmap](docs/ROADMAP.md) and [HandyLab v2 workflow](docs/HANDYLAB-WORKFLOW.md). Implementation in this branch requires integrated WOLFY QA and approval before merging.
 
-## Current status
+## Use the CLI from any project
 
-**Planning and HandyLab v2 setup only.** Implementation of `P04-C01` is **not authorized yet**. See the [Chunk roadmap](docs/ROADMAP.md) and [agent instructions](AGENTS.md).
+Requires Node.js 22+ (tested with Node.js 22; Wolf Den development uses Node.js 26). No npm packages or network access required for the CLI and runtime validation. From this checkout:
 
-Approved v1 design: one `.project-status/status.json` file per producer project, JSON Schema as portable source of truth, seven required fields (with explicit nullable unknown values where appropriate), optional `attentionReason`, and the five states `unknown`, `in-progress`, `waiting`, `blocked`, `idle`. See [Wolf Den's approved contract plan](https://github.com/VesaMalaska/wolf-den/blob/development/docs/PROJECT-STATUS-CONTRACT-PLAN.md) for precise rules.
+```sh
+# In your OTHER project's root directory:
+node /absolute/path/to/project-status-contract/bin/project-status.mjs init
+node /absolute/path/to/project-status-contract/bin/project-status.mjs validate
+```
 
-Planned deliverables, tracked as **one HandyLab v2 Chunk**: [#1 schema/fixtures](https://github.com/VesaMalaska/project-status-contract/issues/1), [#2 derived TS types](https://github.com/VesaMalaska/project-status-contract/issues/2), [#3 safe init/validate CLI](https://github.com/VesaMalaska/project-status-contract/issues/3). One future draft PR, one integrated QA, **WOLFY APPROVAL** before merge.
+Or, if you prefer a globally runnable command, use a local npm link from the contract checkout (`npm link`), then invoke `project-status init` / `project-status validate` in the other project's directory. **No npm publish is needed.** The CLI always resolves the status file relative to the **current working directory**, not the CLI installation location.
 
-Snapshot files should be **Git-ignored by default** in producing projects (operator choice; CLI won't edit their `.gitignore`). A snapshot is not a heartbeat. No agent process monitoring, service, daemon or automatic orchestration.
+`init` creates `.project-status/status.json` as a minimal truthful **unknown-state** snapshot. It uses exclusive file creation and refuses to overwrite an existing status file; it does not change `.gitignore`. The status file is **Git-ignored by default as a setup convention**. Add this to each producing project's `.gitignore` if appropriate:
 
-**Usage examples will be added only when the CLI is actually implemented and verified.**
+```gitignore
+.project-status/status.json
+```
+
+A team may deliberately version its snapshot instead. Protect anything you report as you would other project metadata.
+
+`validate` loads the **bundled JSON Schema** and checks the current project's file. It exits `0` on success, `1` on read/parse/schema errors and `2` on incorrect CLI usage. Field-specific errors identify invalid values; an unsupported schema version is an error. JSON Schema validates *structure*, not the truth of work claims.
+
+### v1 status file
+
+```json
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-03T10:00:00Z",
+  "state": "waiting",
+  "currentWork": "Review a change",
+  "lastCompleted": "Implementation verified",
+  "nextAction": "Request WOLFY QA",
+  "needsHumanAttention": true,
+  "attentionReason": "Review is requested"
+}
+```
+
+Seven fields are required; `attentionReason` is optional. Unknown descriptions and human attention are explicitly `null`, not omitted; `state` may be `unknown`, `in-progress`, `waiting`, `blocked` or `idle`. The `updatedAt` timestamp must be RFC 3339 with `Z`/`z` or an explicit offset (uppercase or lowercase `T` is accepted); timestamp age **is not a heartbeat**. `in-progress` does not mean an agent is currently running. A producer's `nextAction: null` means *unknown*, and must not be silently replaced with a stale manual suggestion. Extra properties are rejected in v1. The schema accepts actual calendar dates with fractional seconds and explicit offsets; leap-second timestamps are not supported.
+
+## Portable schema and TypeScript types
+
+The single source of truth is [`schema/project-status-v1.schema.json`](schema/project-status-v1.schema.json), a JSON Schema Draft 2020-12 document. Other runtimes can validate the file with a standards-compliant JSON Schema validator (with date-time format validation enabled). The Node CLI uses a **small fail-closed evaluator** for only the standard JSON Schema keywords actually used by this v1 file, instead of shipping a dependency or duplicating the contract. Adding unsupported assertion keywords requires an intentional validator update; this is not a general-purpose JSON Schema engine.
+
+Optional [`types/project-status.d.ts`](types/project-status.d.ts) is **generated**, not separately maintained:
+
+```sh
+npm run types:generate
+npm run types:check
+```
+
+This generator supports only the agreed small v1 schema vocabulary and fails when the field shape changes unexpectedly. TypeScript typing helps producers at compile time but does **not** validate JSON at runtime. Use `project-status validate` or another runtime JSON Schema validator for actual status files.
+
+## Verification
+
+```sh
+npm test                 # Node built-in test runner (no dependencies)
+npm run types:check      # Prove generated types match schema
+tsc -p tsconfig.json     # Optional TS example typecheck; requires TypeScript CLI
+```
+
+`tests/type-usage.ts` includes positive examples and `@ts-expect-error` assertions for invalid types. The CLI test suite exercises initialization from a different directory, repeat/no-overwrite behavior, symlinks, invalid JSON/version/types and path-specific diagnostics.
+
+## Explicit scope boundaries
+
+The reporter skill is a later **P04-C02** deliverable in HandyLab Skills Library; Wolf Den reads this contract in **P04-C03/C04**. This package never writes to the Wolf Den registry or invokes an agent. No database, daemon, watcher, agent heartbeat, event stream, project-wide discovery or publishing infrastructure.
